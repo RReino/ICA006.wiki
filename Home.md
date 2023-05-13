@@ -8,89 +8,18 @@
 * Reboot
 * Seadistus
 
-## 3. CEPH-i install
-* ssh-keygen -q -N ""
-* vi ~/.ssh/config
-* **Lisa masinad ja ssh kasutajad config faili**
-  * Host node01
-    * Hostname node01
-    * User root
-  * Host node02
-    * Hostname node02
-    * User root
-  * Host node03
-    * Hostname node03
-    * User root
-* chmod 600 ~/.ssh/config
-* ssh-copy-id node01, ssh-copy-id node02, ssh-copy-id node03
-* for NODE in node01 node02 node03 do ssh $NODE "apt update; apt -y install ceph" done
-* uuidgen (fsid asemele)
-* vi /etc/ceph/ceph.conf
-* ![Capture](https://github.com/RReino/ICA006/assets/99139232/f0276387-8f58-4bf3-8a8c-10f58a37818c)
-* ceph-authtool --create-keyring /etc/ceph/ceph.mon.keyring --gen-key -n mon. --cap mon 'allow *'
-* ceph-authtool --create-keyring /etc/ceph/ceph.client.admin.keyring --gen-key -n client.admin --cap mon 'allow *' --cap osd 'allow *' --cap mds 'allow *' --cap mgr 'allow *'
-* ceph-authtool --create-keyring /var/lib/ceph/bootstrap-osd/ceph.keyring --gen-key -n client.bootstrap-osd --cap mon 'profile bootstrap-osd' --cap mgr 'allow r'
-* ceph-authtool /etc/ceph/ceph.mon.keyring --import-keyring /etc/ceph/ceph.client.admin.keyring
-* ceph-authtool /etc/ceph/ceph.mon.keyring --import-keyring /var/lib/ceph/bootstrap-osd/ceph.keyring
-* FSID=$(grep "^fsid" /etc/ceph/ceph.conf | awk {'print $NF'})
-* NODENAME=$(grep "^mon initial" /etc/ceph/ceph.conf | awk {'print $NF'})
-* NODEIP=$(grep "^mon host" /etc/ceph/ceph.conf | awk {'print $NF'})
-* monmaptool --create --add $NODENAME $NODEIP --fsid $FSID /etc/ceph/monmap
-* mkdir /var/lib/ceph/mon/ceph-node01
-* ceph-mon --cluster ceph --mkfs -i $NODENAME --monmap /etc/ceph/monmap --keyring /etc/ceph/ceph.mon.keyring
-* chown ceph. /etc/ceph/ceph.*
-* chown -R ceph. /var/lib/ceph/mon/ceph-node01 /var/lib/ceph/bootstrap-os
-* systemctl enable --now ceph-mon@$NODENAME
-* ceph mon enable-msgr2
-* ceph config set mon auth_allow_insecure_global_id_reclaim false
-* ceph mgr module enable pg_autoscaler
-* mkdir /var/lib/ceph/mgr/ceph-node01
-* ceph auth get-or-create mgr.$NODENAME mon 'allow profile mgr' osd 'allow *' mds 'allow *'
-* ceph auth get-or-create mgr.node01 | tee /etc/ceph/ceph.mgr.admin.keyring
-* cp /etc/ceph/ceph.mgr.admin.keyring /var/lib/ceph/mgr/ceph-node01/keyring
-* chown ceph. /etc/ceph/ceph.mgr.admin.keyring
-* chown -R ceph. /var/lib/ceph/mgr/ceph-node01
-* systemctl enable --now ceph-mgr@$NODENAME
-* ceph -s
+## 3. CEPH-i install [node01]
+* Genereeri SSH-key node01 peal ning ssh-copy see koikidele masinatele.
+* Installi CEPH kõikidele masinatele.
+* Konfigureeri monitor ja manager daemon.
+* Konfigureeri OSD igale masinale.
+* Kontrolli CEPHI staatust.
 
-* for NODE in node01 node02 node03
-do
-    if [ ! ${NODE} = "node01" ]
-    then
-        scp /etc/ceph/ceph.conf ${NODE}:/etc/ceph/ceph.conf
-        scp /etc/ceph/ceph.client.admin.keyring ${NODE}:/etc/ceph
-        scp /var/lib/ceph/bootstrap-osd/ceph.keyring ${NODE}:/var/lib/ceph/bootstrap-osd
-    fi
-    ssh $NODE \
-    "chown ceph. /etc/ceph/ceph.* /var/lib/ceph/bootstrap-osd/*; \
-    parted --script /dev/sdb 'mklabel gpt'; \
-    parted --script /dev/sdb "mkpart primary 0% 100%"; \
-    ceph-volume lvm create --data /dev/sdb1"
-done
-
-* ceph -s, ceph osd tree, ceph df, ceph osd df
-
-# CEPH plokk seadme kasutamine
-### Node01
-* ssh-copy-id dlp
-* ssh dlp "apt -y install ceph-common"
-* scp /etc/ceph/ceph.conf dlp:/etc/ceph/
-* scp /etc/ceph/ceph.client.admin.keyring dlp:/etc/ceph/
-* ssh dlp "chown ceph. /etc/ceph/ceph.*"
-
-### Virtuaal server
-
-* ceph osd pool create rbd 32
-* ceph osd pool set rbd pg_autoscale_mode on
-* rbd pool init rbd
-* ceph osd pool autoscale-status
-* rbd create --size 10G --pool rbd rbd01
-* rbd ls -l
-* rbd map rbd01
-* rbd showmapped
-* mkfs.xfs /dev/rbd0
-* mount /dev/rbd0 /mnt
-* df -hT
+# CEPH plokk seadme kasutamine [virtuaal server]
+* Kopeeri node01 SSH public key virtuaal serverisse
+* Installi Ceph common
+* Kopeeri vajalikud failid virtuaal serverisse [ceph.conf, ceph.client.admin.keyring].
+* Tee plokk seade ning mounti see virtuaal serveri kettale.
 
 # Kustutamine
 * rbd unmap /dev/rbd/rbd/rbd01
