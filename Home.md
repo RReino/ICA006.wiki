@@ -37,8 +37,7 @@
 * Create sample page
 * Create a Virtual Host File and Activate It
 * Enable the virtual host configuration
-
-## Install MySQL server and create database
+* Install MySQL server and create database
 
 
 ### Anomaaliad
