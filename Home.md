@@ -15,21 +15,21 @@
 * Konfigureeri OSD igale masinale.
 * Kontrolli CEPHI staatust.
 
-# CEPH plokk seadme kasutamine [virtuaal server]
+## 4. CEPH plokk seadme kasutamine [virtuaal server]
 * Kopeeri node01 SSH public key virtuaal serverisse
 * Installi Ceph common
 * Kopeeri vajalikud failid virtuaal serverisse [ceph.conf, ceph.client.admin.keyring].
 * Tee plokk seade ning mounti see virtuaal serveri kettale.
 
-# Kustutamine
+## Kustutamine
 * rbd unmap /dev/rbd/rbd/rbd01
 ### Plokk seade
 * rbd rm rbd01 -p rbd
 ### Pool
 * ceph osd pool delete rbd rbd --yes-i-really-really-mean-it
 
-# Web application and database deploy
-## 4. Web application
+## 5. Web application and database deploy
+### Web application
 * Install Apache web server
 * Install MySQL server
 * Install PHP
