@@ -29,7 +29,7 @@
 * ceph osd pool delete rbd rbd --yes-i-really-really-mean-it
 
 # Web application and database deploy
-## Web application
+## 4. Web application
 * Install Apache web server
 * Install MySQL server
 * Install PHP
